@@ -50,6 +50,27 @@ All fixes were validated with Playwright (headless Chromium) confirming SVG rend
 | ULTRA_FREE_LOCAL_CHAT | free | 3 | 5504 | — | ✗ | Failed (reasoning_content) |
 | PAID-GROK | paid | 3 | — | — | ✗ | Rate limited |
 
+### 2026-12-02 — Strata vs Local Fleet (Hermes Agent end-to-end benchmark)
+
+Benchmark method: BROKENMERMAIDTEST suite (6 broken mermaid cases, mermaid@10.9.1 validation, ≤3 attempts each), speed measured end-to-end via API (220 max tokens, temp 0, warm-up + 3 measured). Strata runs via `strata launch --model-path` (local access); baselines via Ollama (llama.cpp) and vLLM.
+
+| Model (variant) | Host | Engine | Mermaid solved | Attempts mean | TPS mean | TPS range |
+|---|---|---|---|---:|---:|---:|
+| Qwen3.8-Flash-Next IQ3_S (83.6G) | gx10 GB10 | Strata | 6/6 | 1.00 | 88.5 | 78.7–98.4 |
+| Inkling-2-Mini SQ-10 (10.47G) | Windows RTX5070 | Strata | 6/6 | 1.00 | 17.5 | 16.4–18.2 |
+| gpt-oss:20b | gx10 | Ollama | 6/6 | 1.33 | 58.1 | 57.3–58.5 |
+| qwen3-coder:30b | gx10 | Ollama | 6/6 | 1.83 | 82.9 | 79.2–85.4 |
+| Qwen3.6-35B-A3B-NVFP4 | gx10 | vLLM | — | — | 76.5 | 76.3–76.9 |
+| qwen3:8b | Windows | Ollama | 4/6 | 2.00 | 96.6 | 90.2–100.5 |
+| hermes3:8b | Windows | Ollama | 4/6 | 1.67 | 112.4 | 111.0–113.1 |
+| qwen3:4b | Windows | Ollama | 3/6 | 2.00 | 158.3 | 156.8–159.4 |
+
+Key findings this session:
+1. **Strata solves all 6 cases in one attempt each on both boxes** — tied for the top solve rate in this suite, ahead of qwen3:8b/4b and hermes3:8b.
+2. **On the DGX Spark (GB10), Strata IQ3_S is faster than every baseline engine** (88.5 TPS vs gpt-oss 58.1, qwen3-coder 82.9, vLLM Qwen36 76.5).
+3. **On the 12GB RTX 5070, Strata SQ-10 is slow** (17.5 TPS vs qwen3:8b 96.6) — this is a 10.47GB pack on a small card; quality holds (6/6) but throughput lags.
+4. Swift 1.5 IQ2_XS (Windows) and Gyro-S (gx10) are pending — downloads in flight at time of writing.
+
 ### Key Findings
 
 1. **Free models are as capable as paid** for mermaid fix tasks — all solved in 1 attempt at ~$0.001 each
