@@ -147,6 +147,49 @@
 </table>
 <div class="note">Excluded from composite: qwen2.5-coder:7b (removed), vLLM Qwen36 (no smarts row), Strata Qwen4-35B-A3B Compact (speed 68.9, smarts 6/6 reported but not in Smarts table — would score ≈71 if attempts ≈1.0). Linux Qwen4 Ultra + MTP now has its own smarts row, so it is inside the composite (&asymp;75, tied with Gyro-S on smarts but with MTP decode). The darkest takeaway: qwen3:4b is the fastest raw token pump (162.5 TPS) yet ranks 15th on effective score because 0/6 smarts drags it down — gemma3:4b wins the balanced battery (98.7).</div>
 
+
+<h2 id="smart3">Smartness — SMART3 + SMART3X (21 graded tasks, 2026-12-05)</h2>
+<div class="legend"><span>SMART3 = 16 tasks · SMART3X = 5 harder tasks</span><span>pass = exact assertion / executed code / regex match, not similarity</span><span>temp 0, one attempt per task, same prompts on every config</span></div>
+<table id="smart3-table">
+  <thead><tr>
+    <th>#</th><th>Config</th><th>Engine</th><th class="num">Context</th>
+    <th class="num">SMART3</th><th class="num">SMART3X</th><th class="num">Combined</th>
+    <th class="num">TPS</th><th>Failed tasks</th>
+  </tr></thead>
+  <tbody>
+<tr class='rank1'><td class='rank'>🥇<span class='rnum'>1</span></td><td><span class='pill strata'>Strata</span> IQ3_S @128k</td><td>0.1.72</td><td class='num'>131,072</td><td class='num'>15/16</td><td class='num'>4/5</td><td class='num colbest'>19/21 (90.5%)</td><td class='num colbest'>91.8</td><td><code>arith_tiered</code>, <code>py_expr_eval</code></td></tr>
+<tr class='rank2'><td class='rank'>🥈<span class='rnum'>2</span></td><td><span class='pill strata'>Strata</span> Qwen4 Ultra MTP</td><td>q4_lite 0.1.74</td><td class='num'>131,072</td><td class='num'>15/16</td><td class='num'>4/5</td><td class='num colbest'>19/21 (90.5%)</td><td class='num'>81.7</td><td><code>py_expr_eval</code>, <code>py_regex_match</code></td></tr>
+<tr class='rank3'><td class='rank'>🥉<span class='rnum'>3</span></td><td><span class='pill strata'>Strata</span> Gyro-S TQ1_0</td><td>0.1.72</td><td class='num'>32,768</td><td class='num'>15/16</td><td class='num'>4/5</td><td class='num colbest'>19/21 (90.5%)</td><td class='num'>72.4</td><td><code>py_atoi_strict</code>, <code>py_roman_strict</code></td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>What is measured:</b> python (regex, atoi clamping, version compare, recursive-descent
+  expression eval, roman numerals), arithmetic with a specified rounding mode plus a tiered
+  discount, business-day counting across a weekend, nested-JSON extraction, a CSV→4-column
+  transform, 4-variable logic, a big-int checksum, long-context retrieval from a ~30k-char
+  log, a hypergeometric probability as a reduced fraction, and three invoice totals summed out
+  of a ~30k-char ledger. Every task is graded by running the code or matching an exact value —
+  a well-written wrong answer scores zero.
+  <br><br>
+  <b>Result — a genuine three-way tie at 19/21.</b> SMART3X did not break it: each config misses
+  a <i>different</i> pair of tasks, so there is no correctness winner. The pick therefore falls to
+  the other measured axis: IQ3_S is 91.8 TPS against 81.7 (Qwen4) and 72.4 (Gyro-S), all three are
+  6/6 on BROKENMERMAIDTEST, and IQ3_S is 12/12 on the earlier SMART2 set. <b>IQ3_S @128k stays the
+  default, with 131k context.</b> The shared weak spot is <code>py_expr_eval</code> (recursive
+  descent with unary minus and <code>^</code>): IQ3_S and Qwen4 both fail it, and no config solves
+  all 21.
+  <br><br>
+  <b>Validity note — two harness bugs were found and fixed by this run.</b> (1)
+  <code>longctx_sum</code> was being sent with an <i>empty prompt</i> because SMART3X filled the
+  prompt in its own task dict while the runner read <code>smart3.CASES</code>; all three configs
+  "failed" identically with <code>got []</code>, then passed once fixed. (2) The dollar grader
+  parsed the raw matched text, so Qwen4's correct <code>$4,854.50</code> crashed
+  <code>float()</code> on the thousands separator and scored as a miss. Both are fixed in
+  <code>smart3x.py</code>; the numbers above are post-fix. Without them, all three would have
+  been under-scored by one to two tasks — the pre-fix table showed 18/21 with a fake shared
+  long-context failure.
+</div>
+
 <h2>Windows-Hermes viability — example tasks (5 tasks Hermes actually runs, ≤400 tokens, steady-state warm)</h2>
 <div class="legend"><span>fastest per task (lower better)</span><span style="color:#7dffb0">■ = task passed its validity check</span></div>
 <table id="tasks">
@@ -163,7 +206,7 @@
 </table>
 <div class="note">Cloud mercury-3 is the reference: ~0.3–0.5 s/task, all 5 passed, runs on the provider's GPUs (no local VRAM cost). Local Windows options: hermes3:8b is closest to mercury-3 on speed for short tasks (0.1–0.7 s) and passes all 5 once warm; qwen3:4b is the fastest purely-local token pump (~157 TPS) but only 4/5 — its summarize task overruns the 400-token cap; qwen3:8b passes all 5 but is 3–10× slower than hermes3:8b on light tasks. For agent-style Hermes workloads, hermes3:8b is the recommended Windows fallback; qwen3:4b for raw speed when output structure is forgiving.</div>
 
-<h2>Local model endpoints — live status (probed 2026-12-05 15:50 UTC)</h2>
+<h2>Local model endpoints — live status (probed 2026-12-05 18:57 UTC)</h2>
 <div class="legend"><span>● green = listening, serving models</span><span>○ yellow = up, no model resident</span><span>✗ red = not listening</span></div>
 <table id="endpoints">
   <thead><tr>
@@ -174,8 +217,10 @@
 <tr><td>Windows</td><td>FreeLLMAPI router</td><td><code>http://127.0.0.1:4000/v1</code></td><td><span class='st-down'>✗ not listening</span></td><td class='models'>21 aliases: ULTRA_FREE_CLOUD(_FAST), ULTRA_FREE_NVIDIA, ULTRA_FREE_TOOLS, ULTRA_FREE_CLOUD_TOOLS, free/paid-mode(+fast/large/tools), hybrid-model(+large), subq-savant-direct, deepseek-chat-direct, OLLAMA_CLOUD_GEMMA4_31B, OLLAMA_CLOUD_MINIMAX_M3, G4F_FREE, OPENROUTER_ERNIE_FREE, mercury-direct</td></tr>
 <tr><td>Windows</td><td>FreeLLMAPI router (legacy)</td><td><code>http://127.0.0.1:4001/v1</code></td><td><span class='st-down'>✗ not listening</span></td><td class='models'>38 aliases: ULTRA_FREE_LOCAL_* (chat/code/fast/multi/batch/2rotate), ULTRA_PAID_MODE(+fast/large), ULTRA_FREE_CLOUD(+TOOLS/LARGE), ULTRA_HYBRID_MODEL(+large), ULTRA_FREE_KILO/GEMINI/OPENROUTER, ULTRA_ALL_DAY_LONG_KILO_1/2/3, legacy ZZZ_BAD_*</td></tr>
 <tr><td>Windows</td><td>Strata</td><td><code>http://127.0.0.1:8080/v1</code></td><td><span class='st-down'>✗ not listening (cleared per 2026-12-05)</span></td><td class='models'>qwen4-35b-a3b-compact (strata native pack, 131k ctx) — pack kept on disk, engine stopped</td></tr>
-<tr><td>Linux (gx10)</td><td>Strata</td><td><code>http://192.168.2.52:8101/v1</code></td><td><span class='st-down'>✗ not listening</span></td><td class='models'>qwen3.8-flash-next-iq3_s (32k ctx) — not loaded/serving</td></tr>
-<tr><td>Linux (gx10)</td><td>Ollama</td><td><code>http://192.168.2.52:11434/v1</code></td><td><span class='st-run'>● running — serving</span></td><td class='models'>13 models: qwen3-coder:30b, gpt-oss:20b, qwen2.5vl:7b, gemma4:31b-cloud, qwen3.5:35b-a3b, qwen3:30b-a3b, minimax-m3:cloud, qwen2.5:7b/3b/14b, qwen2.5-coder:14b, llama3.2:3b, nomic-embed-text</td></tr>
+<tr><td>Linux (gx10)</td><td>Strata</td><td><code>http://192.168.2.52:8081/v1</code></td><td><span class='st-run'>● running — serving</span></td><td class='models'>qwen3.8-flash-next-iq3_s, 131k ctx, images on — 91.8 TPS / 19-of-21 smartness; left resident</td></tr>
+<tr><td>Linux (gx10)</td><td>Strata (Qwen4 slot)</td><td><code>http://192.168.2.52:8082/v1</code></td><td><span class='st-down'>✗ not listening (stopped)</span></td><td class='models'>qwen4-35b-a3b-ultra (q4_lite 0.1.74, 131k ctx) — loaded only for the SMART3X sweep, then stopped; Strata serves one model at a time</td></tr>
+<tr><td>Linux (gx10)</td><td>Strata (Gyro-S slot)</td><td><code>http://192.168.2.52:8101/v1</code></td><td><span class='st-down'>✗ not listening</span></td><td class='models'>qwen3.8-flash-next-gyro-s TQ1_0 (32k ctx) — the harness loads it on demand; not resident</td></tr>
+<tr><td>Linux (gx10)</td><td>Ollama</td><td><code>http://192.168.2.52:11434/v1</code></td><td><span class='st-run'>● running — serving</span></td><td class='models'>14 models: qwen3:4b, qwen3-coder:30b, gpt-oss:20b, qwen2.5vl:7b, gemma4:31b-cloud, qwen3.5:35b-a3b, qwen3:30b-a3b, minimax-m3:cloud, qwen2.5:7b/3b/14b, qwen2.5-coder:14b, llama3.2:3b, nomic-embed-text</td></tr>
 <tr><td>Linux (gx10)</td><td>FreeLLMAPI router</td><td><code>http://192.168.2.52:4000/v1</code></td><td><span class='st-run'>● running — serving</span></td><td class='models'>21 aliases (same set as Windows :4000)</td></tr>
 <tr><td>Linux (gx10)</td><td>FreeLLMAPI router (legacy)</td><td><code>http://192.168.2.52:4001/v1</code></td><td><span class='st-run'>● running — serving</span></td><td class='models'>38 aliases (same set as Windows :4001)</td></tr></tbody>
 </table>
@@ -187,6 +232,7 @@
 <div class="verdict">
   <ul>
     <li><b>Strata IQ3_S (qwen3.8-flash-next-iq3_s):</b> Linux 88.5 TPS / mermaid 6/6 — best Strata speed+reliability combo. No Windows IQ3_S bench; Windows IQ3_XXS (same family, bigger quant) is 29.2 TPS / 6/6. <b>Linux wins.</b></li>
+    <li><b>Strata smartness re-measured (2026-12-05, 21 graded tasks):</b> IQ3_S @128k, Qwen4 Ultra MTP and Gyro-S TQ1_0 all score <b>19/21</b> — a tie on correctness, not a ranking. IQ3_S keeps the crown because it is also the fastest (91.8 TPS vs 81.7 / 72.4), 6/6 on mermaid and 12/12 on the earlier SMART2 set; Qwen4's difference is a different failure pair (regex extraction), not a higher score. <b>Pick: IQ3_S @128k.</b></li>
     <li><b>Strata Swift IQ2_XS:</b> Linux 88.6 TPS / 6/6 vs Windows 56.1 TPS / 6/6 — same reliability, Linux ~58% faster. <b>Linux wins.</b></li>
     <li><b>Strata Gyro-S:</b> Linux 79.9 TPS / 6/6 vs Windows 54.3 TPS / 6/6 — Linux ~47% faster, equal reliability. <b>Linux wins.</b></li>
     <li><b>Strata Qwen4-35B-A3B Compact (native .strata pack, Windows only):</b> 68.9 TPS / 220-token protocol — the fastest Windows Strata decode yet, ~2.4× faster than Swift IQ2_XS (56.1) and ~4× SQ-10 (17.5). Requires Strata ≥0.2.26 (engine q4_lite ≥0.1.74) + PLE lookup table. Note: default effort=High burns the output budget on reasoning tokens (empty content); set reasoning_effort=off for direct answers — same gotcha as the Linux qwen3:0.6b EMPTY finding. <b>Windows-capable native Strata winner.</b></li>
@@ -229,7 +275,8 @@
 
 <h2>Change log</h2>
 <div class="note" style="max-width:880px">
-  <ul style="margin:.2rem 0;padding-left:1.2rem"><li><b>2026-12-05 15:45 UTC</b> — Added 5 Linux (gx10) Strata config rows, measured on this same harness (220-token speed prompt + 6-case BROKENMERMAIDTEST, &le;3 attempts), one config at a time on the single GPU: lin_strata_qwen4_mtp (81.7 TPS, 6/6 at 1.0), lin_strata_gyro_s_1205 (72.4 TPS, 6/6 at 1.0), lin_strata_swift_iq2xs_1205 (82.5 TPS, 6/6 at 1.0), lin_strata_iq3s_32k_1205 (92.3 TPS, 6/6 at 1.0), lin_strata_iq3s_128k (91.8 TPS, 6/6 at 1.0). New configs: Qwen4 Ultra with MTP (engine 0.1.74, 131k ctx) and IQ3_S at 128k ctx (0.1.72); the <code>_1205</code> rows re-measure Gyro-S / Swift IQ2_XS / IQ3_S-32k that were first benched 2026-12-02. Speed is the harness mean of 3 samples, and its 8-token warm-up does not clear the first-load stall, so the first sample runs ~15% low (Swift: 55.8 then 95.7/96.1 steady; Gyro-S: 53.6 then 82.4/81.2) — read the upper end of each range as steady state. Ranks were recomputed consistently for the whole table.</li>
+  <ul style="margin:.2rem 0;padding-left:1.2rem"><li><b>2026-12-05 18:57 UTC</b> — Added a 21-task smartness table for the three Strata finalists (SMART3 16 + SMART3X 5). IQ3_S @128k, Qwen4 Ultra MTP and Gyro-S TQ1_0 <b>all tie at 19/21</b>, each failing a different pair, so the pick stays IQ3_S on speed (91.8 vs 81.7 vs 72.4 TPS) with equal 6/6 mermaid. This run exposed and fixed two harness bugs (empty <code>longctx_sum</code> prompt; dollar grader choking on thousands separators). Endpoints re-probed: gx10 Strata <b>:8081 UP</b> with IQ3_S resident, :8082/:8101 stopped, gx10 Ollama now 14 models.</li>
+<li><b>2026-12-05 15:45 UTC</b> — Added 5 Linux (gx10) Strata config rows, measured on this same harness (220-token speed prompt + 6-case BROKENMERMAIDTEST, &le;3 attempts), one config at a time on the single GPU: lin_strata_qwen4_mtp (81.7 TPS, 6/6 at 1.0), lin_strata_gyro_s_1205 (72.4 TPS, 6/6 at 1.0), lin_strata_swift_iq2xs_1205 (82.5 TPS, 6/6 at 1.0), lin_strata_iq3s_32k_1205 (92.3 TPS, 6/6 at 1.0), lin_strata_iq3s_128k (91.8 TPS, 6/6 at 1.0). New configs: Qwen4 Ultra with MTP (engine 0.1.74, 131k ctx) and IQ3_S at 128k ctx (0.1.72); the <code>_1205</code> rows re-measure Gyro-S / Swift IQ2_XS / IQ3_S-32k that were first benched 2026-12-02. Speed is the harness mean of 3 samples, and its 8-token warm-up does not clear the first-load stall, so the first sample runs ~15% low (Swift: 55.8 then 95.7/96.1 steady; Gyro-S: 53.6 then 82.4/81.2) — read the upper end of each range as steady state. Ranks were recomputed consistently for the whole table.</li>
 <li><b>2026-12-05 15:50 UTC</b> — Live endpoints re-probed: FreeToken :1919 (WSL2 stopped), Windows FreeLLMAPI :4000/:4001, Windows Strata :8080, gx10 Strata :8101 all DOWN — statuses corrected from "running" to "✗ not listening". Alive: Windows Ollama :11434 (21 models incl. gemma3:4b), gx10 Ollama :11434, gx10 routers :4000 (auth-guarded)/:4001. FreeToken/Strata bench data retained.</li>
 <li><b>2026-12-05 15:30 UTC</b> — Added Overall Effective Score table (50%·speed_norm + 30%·smarts + 20%·1/attempts; fleet max TPS 162.5): gemma3:4b wins 98.7; FreeToken 82.3; qwen3:4b ranks 15th of 16 (56.7) despite fastest raw TPS — 0/6 smarts penalty. Excluded: removed coder, vLLM Qwen36, Strata Qwen4-35B Compact (no smarts row).</li>
 <li><b>2026-12-05 15:00 UTC</b> — qwen2.5-coder:7b removed from Windows 11 desktop (Ollama) to free disk; speed rows struck through, endpoint model list 20→19.</li>
