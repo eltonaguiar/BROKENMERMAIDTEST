@@ -148,6 +148,7 @@
 <div class="note">Excluded from composite: qwen2.5-coder:7b (removed), vLLM Qwen36 (no smarts row), Strata Qwen4-35B-A3B Compact (speed 68.9, smarts 6/6 reported but not in Smarts table — would score ≈71 if attempts ≈1.0). Linux Qwen4 Ultra + MTP now has its own smarts row, so it is inside the composite (&asymp;75, tied with Gyro-S on smarts but with MTP decode). The darkest takeaway: qwen3:4b is the fastest raw token pump (162.5 TPS) yet ranks 15th on effective score because 0/6 smarts drags it down — gemma3:4b wins the balanced battery (98.7).</div>
 
 
+<p style="margin:1rem 0 0"><a href="local-models-by-tier.html" style="color:#7dffb0;text-decoration:none;font-weight:600">Best local models by tier — measured on this box &rarr;</a></p>
 <h2 id="smart3">Smartness — SMART3 + SMART3X (21 graded tasks, 2026-12-05)</h2>
 <div class="legend"><span>SMART3 = 16 tasks · SMART3X = 5 harder tasks</span><span>pass = exact assertion / executed code / regex match, not similarity</span><span>temp 0, one attempt per task, same prompts on every config</span></div>
 <table id="smart3-table">

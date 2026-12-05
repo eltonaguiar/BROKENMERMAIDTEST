@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best local models by tier — measured on gx10</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; padding:2rem 1.25rem 4rem; background:#0d1117; color:#d7dde5;
+         font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:1080px; margin:0 auto; }
+  h1 { font-size:1.6rem; margin:0 0 .25rem; }
+  h2 { font-size:1.15rem; margin:2.2rem 0 .5rem; border-bottom:1px solid #26303c; padding-bottom:.35rem; }
+  .sub { color:#8b98a8; margin:0 0 1.5rem; }
+  table { width:100%; border-collapse:collapse; margin:.5rem 0 1rem; font-size:14px; }
+  th,td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid #1e2731; }
+  th { color:#9fb0c3; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.best td, td.best { color:#7dffb0; font-weight:600; }
+  .card { background:#131a23; border:1px solid #26303c; border-radius:10px; padding:1rem 1.15rem; margin:1rem 0; }
+  .verdict { border-left:3px solid #7dffb0; }
+  .warn { border-left:3px solid #ffc861; }
+  code { background:#1b2430; padding:.1rem .3rem; border-radius:4px; font-size:12.5px; }
+  .pill { display:inline-block; font-size:11px; padding:.1rem .45rem; border-radius:999px; background:#1b2430; color:#9fb0c3; }
+  footer { color:#6d7a89; font-size:12px; margin-top:2.5rem; }
+</style></head><body><main>
+<h1>Best local models by tier — measured, not quoted</h1>
+<p class="sub">Every number below was produced on this box (gx10, Linux aarch64 + CUDA) on 2026-12-05.
+Vendor roundups are not used.</p>
+
+<div class="card verdict">
+  <b>Verdict: no new champion.</b> The fastest model that also ties the best measured correctness is still
+  <b>Strata IQ3_S @128k</b> — <b>91.8 TPS</b>, 5/6 on SMART4 (24/27 including the 21-task set), 131k context.
+  The closest newcomer is <b>Ollama qwen3-coder:30b</b>, which ties correctness exactly (5/6, 24/27, and it fails the
+  <i>same</i> probe — <code>expr_pow_assoc</code>) but runs at <b>72.2 TPS</b>, ~21&nbsp;% slower.
+</div>
+
+<h2>Full battery (comparable protocol)</h2>
+<p class="sub">SMART4 = 6 decomposed tasks + SMART3/SMART3X = 21 tasks. Same prompts, temperature 0, exact grading.
+"5/6" is the tie-break battery; "24/27" is the 27-task total.</p>
+<table>
+  <thead><tr><th>model</th><th class="num">TPS</th><th class="num">SMART4</th>
+  <th class="num">total</th><th class="num">context</th><th>engine / quant</th></tr></thead>
+  <tbody>
+<tr><td>Strata IQ3_S @128k</td><td class='num'>91.8</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>131k</td><td>native pack</td></tr>
+<tr><td>Strata Qwen4 Ultra MTP</td><td class='num'>81.7</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>131k</td><td>q4_lite 0.1.74</td></tr>
+<tr><td>Strata Gyro-S TQ1_0</td><td class='num'>72.4</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>32k</td><td>native pack</td></tr>
+<tr><td>Ollama qwen3-coder:30b</td><td class='num'>72.2</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>32k</td><td>Q4_K_M</td></tr>
+<tr><td>Strata Swift IQ2_XS</td><td class='num'>82.5</td><td class='num'>—</td><td class='num'>18/21</td><td class='num'>32k</td><td>native pack</td></tr>
+<tr><td>Ollama qwen3.5:35b-a3b</td><td class='num'>70.8</td><td class='num'>0/6</td><td class='num'>not run</td><td class='num'>32k</td><td>Q4_K_M</td></tr>
+  </tbody>
+</table>
+<p class="sub">No config clears the 27-task set. The shared ceiling is arithmetic parsing with unary minus and
+<code>^</code>: four independent models fail the same power-associativity probe.</p>
+
+<h2>Tier screen (lighter protocol)</h2>
+<p class="sub">3 probes — one expression parser, one needle at ~70&nbsp;% depth, one exhaustive count —
+thinking disabled, 1024-token caps. This is a <i>screen</i> for what fits a laptop, not the 27-task ranking.</p>
+<table>
+  <thead><tr><th>model</th><th class="num">params</th><th class="num">disk GB</th>
+  <th class="num">TPS</th><th class="num">score</th><th>context</th></tr></thead>
+  <tbody>
+<tr><td>qwen3:4b</td><td class='num'>4.0B</td><td class='num'>2.5</td><td class='num'>52.4</td><td class='num'>0/3</td><td>32k (num_ctx set)</td></tr>
+<tr><td>qwen2.5:7b</td><td class='num'>7.6B</td><td class='num'>4.7</td><td class='num'>46.4</td><td class='num'>1/3</td><td>32k</td></tr>
+<tr><td>qwen2.5-coder:14b</td><td class='num'>14.8B</td><td class='num'>9.0</td><td class='num'>17.4</td><td class='num'>1/3</td><td>32k</td></tr>
+<tr><td>gpt-oss:20b</td><td class='num'>20.9B MoE</td><td class='num'>13.8</td><td class='num'>54.9</td><td class='num'>2/3</td><td>32k</td></tr>
+<tr><td>qwen3-coder:30b</td><td class='num'>30.5B MoE</td><td class='num'>18.6</td><td class='num'>70.0</td><td class='num' class='best'>3/3</td><td>32k</td></tr>
+<tr><td>qwen3.5:35b-a3b</td><td class='num'>36.0B MoE</td><td class='num'>23.9</td><td class='num'>69.2</td><td class='num' class='best'>3/3</td><td>32k</td></tr>
+  </tbody>
+</table>
+
+<h2>Hardware tiers — what actually fits</h2>
+<table>
+  <thead><tr><th>tier</th><th class="num">memory</th><th>fits measured here</th><th>measured TPS</th></tr></thead>
+  <tbody>
+    <tr><td>Ultra-light</td><td class="num">8 GB</td><td>qwen3:4b (2.5 GB), llama3.2:3b (2.0 GB)</td><td>52.4 TPS, 0/3 screen</td></tr>
+    <tr><td>Everyday</td><td class="num">16 GB</td><td>qwen2.5:7b (4.7 GB), qwen2.5-coder:14b (9.0 GB)</td><td>46.4 / 17.4 TPS, 1/3 each</td></tr>
+    <tr><td>Workhorse</td><td class="num">24–32 GB</td><td>gpt-oss:20b (13.8 GB), qwen3-coder:30b (18.6 GB), qwen3.5:35b-a3b (23.9 GB)</td><td>54.9–72.2 TPS, 2/3–3/3 screen</td></tr>
+    <tr class="best"><td>Workstation</td><td class="num">32 GB+ VRAM</td><td>Strata IQ3_S @128k (native pack, 131k ctx)</td><td><b>91.8 TPS, 24/27</b></td></tr>
+  </tbody>
+</table>
+
+<div class="card warn">
+  <b>Inkling 2 Mini (Thinking Machines, 2026-11-20) — real, not installable here.</b>
+  It is a 26.4B/3.4B-active looped-transformer MoE, Apache 2.0, ~20 GB, and it is in the Ollama library as
+  <code>inkling-2-mini</code>. This box cannot pull it: the manifest requires <b>Ollama ≥ 0.40.18</b> and the
+  local Ollama is <b>0.40.13</b>. Upgrading Ollama is a system-wide change, so it was not done unasked.
+  No benchmark number is claimed for it.
+</div>
+
+<div class="card">
+  <b>Method notes.</b> Ollama runs use <code>/api/chat</code> with <code>num_ctx=32768</code> so the ~30k-char
+  long-context prompts are not silently truncated. The <code>think:false</code> flag is rejected (HTTP 500) by
+  some builds, and the screen falls back to omitting it. <code>qwen3.5:35b-a3b</code> passes 3/3 with thinking
+  disabled but 0/6 at the standard budget — its reasoning trace exhausts the reply before the answer starts,
+  which is a real cost, not a grading artifact. Strata numbers come from the same battery on this box.
+</div>
+
+<footer>Generated from <code>.bench_scratch/results/*.json</code> · sources: smart4.py, ollama_tier.py, smart4_merge.py</footer>
+</main></body></html>
