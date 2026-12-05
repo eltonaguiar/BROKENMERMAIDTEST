@@ -160,7 +160,8 @@
 <tr class='rank1'><td class='rank'>🥇<span class='rnum'>1</span></td><td><span class='pill strata'>Strata</span> IQ3_S @128k</td><td>0.1.72</td><td class='num'>131,072</td><td class='num'>15/16</td><td class='num'>4/5</td><td class='num colbest'>19/21 (90.5%)</td><td class='num colbest'>91.8</td><td><code>arith_tiered</code>, <code>py_expr_eval</code></td></tr>
 <tr class='rank2'><td class='rank'>🥈<span class='rnum'>2</span></td><td><span class='pill strata'>Strata</span> Qwen4 Ultra MTP</td><td>q4_lite 0.1.74</td><td class='num'>131,072</td><td class='num'>15/16</td><td class='num'>4/5</td><td class='num colbest'>19/21 (90.5%)</td><td class='num'>81.7</td><td><code>py_expr_eval</code>, <code>py_regex_match</code></td></tr>
 <tr class='rank3'><td class='rank'>🥉<span class='rnum'>3</span></td><td><span class='pill strata'>Strata</span> Gyro-S TQ1_0</td><td>0.1.72</td><td class='num'>32,768</td><td class='num'>15/16</td><td class='num'>4/5</td><td class='num colbest'>19/21 (90.5%)</td><td class='num'>72.4</td><td><code>py_atoi_strict</code>, <code>py_roman_strict</code></td></tr>
-  </tbody>
+  <tr class=''><td class='rank'><span class='rnum'>4</span></td><td><span class='pill strata'>Strata</span> Swift IQ2_XS</td><td>0.1.72</td><td class='num'>32,768</td><td class='num'>15/16</td><td class='num'>3/5</td><td class='num'>18/21 (85.7%)</td><td class='num'>—</td><td><code>py_atoi_strict</code>, <code>py_expr_eval</code>, <code>py_roman_strict</code></td></tr>
+</tbody>
 </table>
 <div class="note">
   <b>What is measured:</b> python (regex, atoi clamping, version compare, recursive-descent
@@ -171,8 +172,9 @@
   of a ~30k-char ledger. Every task is graded by running the code or matching an exact value —
   a well-written wrong answer scores zero.
   <br><br>
-  <b>Result — a genuine three-way tie at 19/21.</b> SMART3X did not break it: each config misses
-  a <i>different</i> pair of tasks, so there is no correctness winner. The pick therefore falls to
+  <b>Result — a genuine tie at 19/21, now with a fourth config.</b> Swift IQ2_XS lands at 18/21
+  (15/16 on SMART3, 3/5 on SMART3X; one reply was empty content at the 3072-token cap).
+  Among the three leaders each misses a <i>different</i> pair of tasks, so there is no correctness winner. The pick therefore falls to
   the other measured axis: IQ3_S is 91.8 TPS against 81.7 (Qwen4) and 72.4 (Gyro-S), all three are
   6/6 on BROKENMERMAIDTEST, and IQ3_S is 12/12 on the earlier SMART2 set. <b>IQ3_S @128k stays the
   default, with 131k context.</b> The shared weak spot is <code>py_expr_eval</code> (recursive
@@ -188,6 +190,53 @@
   <code>smart3x.py</code>; the numbers above are post-fix. Without them, all three would have
   been under-scored by one to two tasks — the pre-fix table showed 18/21 with a fake shared
   long-context failure.
+</div>
+
+<h2 id="smart4">Tie-break — SMART4 (6 decomposed tasks, 2026-12-05)</h2>
+<div class="legend"><span>6 tasks, one sub-skill each</span><span>3 expression probes · 3 long-context probes</span><span>temp 0, exact grading, identical prompts</span></div>
+<table id="smart4-table">
+  <thead><tr>
+    <th>#</th><th>Config</th><th>Engine</th><th class="num">Context</th>
+    <th class="num">expr basic</th><th class="num">expr ^</th><th class="num">expr parens</th>
+    <th class="num">needle</th><th class="num">void count</th><th class="num">supersede</th>
+    <th class="num">SMART4</th><th class="num">27-task</th>
+  </tr></thead>
+  <tbody>
+<tr class='rank1'><td class='rank'><span class='rnum'>1</span></td><td><span class='pill strata'>Strata</span> IQ3_S @128k</td><td>0.1.72</td><td class='num'>131,072</td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#ff8f8f'>✗</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num colbest'>5/6</td><td class='num'>24/27 (88.9%)</td></tr>
+<tr class='rank2'><td class='rank'><span class='rnum'>2</span></td><td><span class='pill strata'>Strata</span> Qwen4 Ultra MTP</td><td>q4_lite 0.1.74</td><td class='num'>131,072</td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#ff8f8f'>✗</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num colbest'>5/6</td><td class='num'>24/27 (88.9%)</td></tr>
+<tr class='rank3'><td class='rank'><span class='rnum'>3</span></td><td><span class='pill strata'>Strata</span> Gyro-S TQ1_0</td><td>0.1.72</td><td class='num'>32,768</td><td class='num'><span style='color:#ff8f8f'>✗</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num'><span style='color:#7dffb0'>✓</span></td><td class='num colbest'>5/6</td><td class='num'>24/27 (88.9%)</td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <b>Why a sixth battery.</b> SMART3X left IQ3_S, Qwen4 and Gyro-S tied at 19/21, and each of the
+  two shared failure families was a <i>single</i> task: one 16-assert <code>py_expr_eval</code> and
+  one <code>longctx_sum</code> that mixed retrieval, an ignore-VOID instruction and three-term
+  addition. A binary pass on those items cannot tell "never built a parser" from "got one binding
+  rule wrong", so SMART4 splits the two families into three independent probes each.
+  <br><br>
+  <b>What each probe isolates.</b> <code>expr_prec_basic</code> is + − × ÷ only (binding, left
+  associativity, int-vs-float return shape). <code>expr_pow_assoc</code> adds <code>^</code> and the
+  hard part — right associativity, unary minus looser than power (<code>-2^2 = -4</code>), a negative
+  exponent. <code>expr_parens</code> tests whitespace anywhere, repeated unary minus and deep
+  nesting. On the long-context side, <code>needle</code> retrieves one approved code at ~70&nbsp;%
+  depth among three rejected decoys, <code>void&nbsp;count</code> requires an exhaustive scan of 23
+  records (5 tagged <code>STATUS=VOID</code>), and <code>supersede</code> applies a far-away
+  correction to a FINAL invoice while ignoring VOID and DRAFT lines.
+  <br><br>
+  <b>Result — the tie survives, but the profiles now differ.</b> All three score <b>5/6</b>
+  (24/27 overall). Gyro-S is the one that fails the <i>basic</i> precedence set, while IQ3_S and
+  Qwen4 pass basic and crash on the power/unary grammar — a strictly lower-tier failure for Gyro-S,
+  not a higher score. There is still no correctness winner, so the default remains IQ3_S @128k on
+  the measured axes (91.8 TPS, 131k context, 6/6 mermaid).
+  <br><br>
+  <b>Validity — two harness bugs were found and fixed by running this battery.</b> (1) Four of the
+  five <code>VOID</code> invoice IDs in <code>longctx_count_void</code> sat outside the generated ID
+  range, so the document held exactly <i>one</i> VOID record while the task asked for five; IQ3_S and
+  Gyro-S answered "1" — correctly — and were marked wrong. The IDs now fall inside the range and the
+  prompt really contains 5 VOID / 18 FINAL. (2) The count task capped replies at 512 tokens, which a
+  thinking model can burn before emitting <code>VOID_COUNT</code> (IQ3_S returned empty content);
+  the cap is now 2048 and all three were re-run at that budget. Every number above is post-fix.
+  The remaining shared ceiling is still expression parsing with unary minus and <code>^</code>.
 </div>
 
 <h2>Windows-Hermes viability — example tasks (5 tasks Hermes actually runs, ≤400 tokens, steady-state warm)</h2>
@@ -232,7 +281,7 @@
 <div class="verdict">
   <ul>
     <li><b>Strata IQ3_S (qwen3.8-flash-next-iq3_s):</b> Linux 88.5 TPS / mermaid 6/6 — best Strata speed+reliability combo. No Windows IQ3_S bench; Windows IQ3_XXS (same family, bigger quant) is 29.2 TPS / 6/6. <b>Linux wins.</b></li>
-    <li><b>Strata smartness re-measured (2026-12-05, 21 graded tasks):</b> IQ3_S @128k, Qwen4 Ultra MTP and Gyro-S TQ1_0 all score <b>19/21</b> — a tie on correctness, not a ranking. IQ3_S keeps the crown because it is also the fastest (91.8 TPS vs 81.7 / 72.4), 6/6 on mermaid and 12/12 on the earlier SMART2 set; Qwen4's difference is a different failure pair (regex extraction), not a higher score. <b>Pick: IQ3_S @128k.</b></li>
+    <li><b>Strata smartness (2026-12-05, 21 + 6 graded tasks):</b> IQ3_S @128k, Qwen4 Ultra MTP and Gyro-S TQ1_0 all score <b>19/21</b> and then <b>5/6</b> on the SMART4 tie-break — <b>24/27 each</b>, a correctness tie that survived a second, finer battery. Swift IQ2_XS is 18/21 (15/16 + 3/5). The decomposition still separates the failure profiles: Gyro-S breaks on the <i>basic</i> precedence set while IQ3_S and Qwen4 pass it and break on the power/unary grammar, so Gyro-S's miss is the lower-tier one. IQ3_S keeps the crown on the other axes (91.8 TPS vs 81.7 / 72.4 / 82.5, 131k context, 6/6 mermaid, 12/12 SMART2). <b>Pick: IQ3_S @128k.</b></li>
     <li><b>Strata Swift IQ2_XS:</b> Linux 88.6 TPS / 6/6 vs Windows 56.1 TPS / 6/6 — same reliability, Linux ~58% faster. <b>Linux wins.</b></li>
     <li><b>Strata Gyro-S:</b> Linux 79.9 TPS / 6/6 vs Windows 54.3 TPS / 6/6 — Linux ~47% faster, equal reliability. <b>Linux wins.</b></li>
     <li><b>Strata Qwen4-35B-A3B Compact (native .strata pack, Windows only):</b> 68.9 TPS / 220-token protocol — the fastest Windows Strata decode yet, ~2.4× faster than Swift IQ2_XS (56.1) and ~4× SQ-10 (17.5). Requires Strata ≥0.2.26 (engine q4_lite ≥0.1.74) + PLE lookup table. Note: default effort=High burns the output budget on reasoning tokens (empty content); set reasoning_effort=off for direct answers — same gotcha as the Linux qwen3:0.6b EMPTY finding. <b>Windows-capable native Strata winner.</b></li>
@@ -275,7 +324,7 @@
 
 <h2>Change log</h2>
 <div class="note" style="max-width:880px">
-  <ul style="margin:.2rem 0;padding-left:1.2rem"><li><b>2026-12-05 18:57 UTC</b> — Added a 21-task smartness table for the three Strata finalists (SMART3 16 + SMART3X 5). IQ3_S @128k, Qwen4 Ultra MTP and Gyro-S TQ1_0 <b>all tie at 19/21</b>, each failing a different pair, so the pick stays IQ3_S on speed (91.8 vs 81.7 vs 72.4 TPS) with equal 6/6 mermaid. This run exposed and fixed two harness bugs (empty <code>longctx_sum</code> prompt; dollar grader choking on thousands separators). Endpoints re-probed: gx10 Strata <b>:8081 UP</b> with IQ3_S resident, :8082/:8101 stopped, gx10 Ollama now 14 models.</li>
+  <ul style="margin:.2rem 0;padding-left:1.2rem"><li><b>2026-12-05 19:50 UTC</b> — Added <b>SMART4</b>, a 6-task tie-break battery that decomposes the shared <code>py_expr_eval</code> and long-context failures into three probes each, plus the Swift IQ2_XS row on the 21-task table. All three leaders still tie (<b>5/6</b>, 24/27), but their profiles differ: Gyro-S fails the basic precedence probe, IQ3_S and Qwen4 crash on the power/unary grammar. Running it exposed two harness bugs — four VOID invoice IDs fell outside the generated range (the document held 1, not 5) and a 512-token cap starved thinking models — both fixed and every number re-measured.</li><li><b>2026-12-05 18:57 UTC</b> — Added a 21-task smartness table for the three Strata finalists (SMART3 16 + SMART3X 5). IQ3_S @128k, Qwen4 Ultra MTP and Gyro-S TQ1_0 <b>all tie at 19/21</b>, each failing a different pair, so the pick stays IQ3_S on speed (91.8 vs 81.7 vs 72.4 TPS) with equal 6/6 mermaid. This run exposed and fixed two harness bugs (empty <code>longctx_sum</code> prompt; dollar grader choking on thousands separators). Endpoints re-probed: gx10 Strata <b>:8081 UP</b> with IQ3_S resident, :8082/:8101 stopped, gx10 Ollama now 14 models.</li>
 <li><b>2026-12-05 15:45 UTC</b> — Added 5 Linux (gx10) Strata config rows, measured on this same harness (220-token speed prompt + 6-case BROKENMERMAIDTEST, &le;3 attempts), one config at a time on the single GPU: lin_strata_qwen4_mtp (81.7 TPS, 6/6 at 1.0), lin_strata_gyro_s_1205 (72.4 TPS, 6/6 at 1.0), lin_strata_swift_iq2xs_1205 (82.5 TPS, 6/6 at 1.0), lin_strata_iq3s_32k_1205 (92.3 TPS, 6/6 at 1.0), lin_strata_iq3s_128k (91.8 TPS, 6/6 at 1.0). New configs: Qwen4 Ultra with MTP (engine 0.1.74, 131k ctx) and IQ3_S at 128k ctx (0.1.72); the <code>_1205</code> rows re-measure Gyro-S / Swift IQ2_XS / IQ3_S-32k that were first benched 2026-12-02. Speed is the harness mean of 3 samples, and its 8-token warm-up does not clear the first-load stall, so the first sample runs ~15% low (Swift: 55.8 then 95.7/96.1 steady; Gyro-S: 53.6 then 82.4/81.2) — read the upper end of each range as steady state. Ranks were recomputed consistently for the whole table.</li>
 <li><b>2026-12-05 15:50 UTC</b> — Live endpoints re-probed: FreeToken :1919 (WSL2 stopped), Windows FreeLLMAPI :4000/:4001, Windows Strata :8080, gx10 Strata :8101 all DOWN — statuses corrected from "running" to "✗ not listening". Alive: Windows Ollama :11434 (21 models incl. gemma3:4b), gx10 Ollama :11434, gx10 routers :4000 (auth-guarded)/:4001. FreeToken/Strata bench data retained.</li>
 <li><b>2026-12-05 15:30 UTC</b> — Added Overall Effective Score table (50%·speed_norm + 30%·smarts + 20%·1/attempts; fleet max TPS 162.5): gemma3:4b wins 98.7; FreeToken 82.3; qwen3:4b ranks 15th of 16 (56.7) despite fastest raw TPS — 0/6 smarts penalty. Excluded: removed coder, vLLM Qwen36, Strata Qwen4-35B Compact (no smarts row).</li>
