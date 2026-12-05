@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Broken Mermaid Test — Swarm Acceptance Suite</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.css">
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; padding: 2rem; max-width: 900px; margin: auto; line-height: 1.5; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  h2 { font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+  .mermaid { border: 1px solid #ddd; padding: 1rem; border-radius: 8px; background: #fafafa; margin: 1rem 0; }
+  .card { border: 1px solid #e5e733; padding: 1rem; border-radius: 8px; margin: 1rem 0; background: #fbfdf0; }
+  .ok { color: #0a0; font-weight: 600; }
+  .dead { color: #c00; font-weight: 600; }
+  a { color: #0066cc; }
+  ul { padding-left: 1.2rem; }
+  code { background: #eee; padding: 0 0.2rem; border-radius: 3px; }
+  .note { font-size: 0.9rem; color: #555; margin-top: 0.25rem; }
+</style>
+</head>
+<body>
+  <h1>Broken Mermaid Test — Swarm Acceptance Suite</h1>
+  <p class="note">Mermaid pinned to <strong>10.9.1</strong>. Each case page renders one diagram; some are broken on purpose so a swarm can diagnose and fix them.</p>
+
+  <h2>1. Working diagram (baseline — should render)</h2>
+  <div class="mermaid">
+flowchart TD
+    NMS["NMS / EMS / OSS<br />Nokia · Ericsson · Cisco · ..."]
+    Event["em_event<br />raw observation - something happened"]
+    Rules["Event Rules<br />filter, map severity, assign CI"]
+    Alert["em_alert<br />scored, de-duplicated, attached to a CI"]
+    Corr["Alert Correlation<br />400 port-down -&gt; 1 circuit-down"]
+    Incident["incident<br />one ticket the NOC works"]
+    Clear["Clear<br />device reports recovery -&gt; alert closes"]
+
+    NMS -->|trap / syslog / API| Event
+    Event --> Rules
+    Rules --> Alert
+    Alert --> Corr
+    Corr --> Incident
+  </div>
+  <p class="ok">Expected: a 7-node flowchart renders with no "Syntax error in text".</p>
+
+  <h2>2. Broken cases (each should show "Syntax error in text")</h2>
+  <ul>
+    <li><a href="case-a-unquoted-parens.html">Case A — Unquoted parentheses</a> (label contains <code>execute()</code>, mermaid 10.9.1 rejects)</li>
+    <li><a href="case-b-unbalanced-brackets.html">Case B — Unbalanced brackets</a> (bracket opened but never closed)</li>
+    <li><a href="case-c-unclosed-subgraph.html">Case C — Unclosed subgraph</a> (missing <code>end</code>)</li>
+    <li><a href="case-d-type-not-line1.html">Case D — Diagram type not on line 1</a> (blank line / comment before <code>flowchart</code>)</li>
+    <li><a href="case-e-pipe-in-label.html">Case E — Pipe character in plain label</a> (<code>&#124;</code> inside brackets)</li>
+    <li><a href="case-f-raw-jekyll.html">Case F — Jekyll-shim skip</a> (block whose first non-blank line is not a diagram keyword; renders raw)</li>
+  </ul>
+
+  <h2>3. Fleet results</h2>
+  <p>See <a href="results-2026-12-05.html">local-model fleet benchmark (2026-12-05)</a> — gemma3:4b wins 6/6 at ~158 TPS.</p>
+
+  <h2>4. Acceptance criteria</h2>
+  <div class="card">
+    <h3>Swarm must:</h3>
+    <ul>
+      <li>Fetch each case page and detect which diagrams are broken.</li>
+      <li>Diagnose the root cause per case.</li>
+      <li>Produce the minimal fix (quote labels, close subgraphs, ASCII text, type on line 1, etc.).</li>
+      <li>Apply the fix, commit, push, and re-trigger GitHub Pages deploy.</li>
+    </ul>
+    <h3>Validator gates (run locally):</h3>
+    <ul>
+      <li><code>node /tmp/mm_bench/validate.mjs</code> against the fixed <code>.mmd</code> &rarr; <code>ok:true</code>.</li>
+      <li>Playwright: page loads, <code>svg</code> present, no "Syntax error in text".</li>
+    </ul>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+  </script>
+</body>
+</html>

@@ -2,6 +2,10 @@
 
 A deliberately broken Mermaid diagram test suite used to evaluate AI swarms' ability to diagnose, fix, and validate code autonomously.
 
+## Fleet results (2026-12-05)
+
+[Local-model fleet benchmark — speed + smarts + efficiency](results-2026-12-05.html) (Ollama on RTX 5070): gemma3:4b wins 6/6 first-try at ~158 TPS; qwen3:4b fastest raw (162.5) but 0/6 on mermaid fixes.
+
 ## What This Repo Contains
 
 | File | Description |

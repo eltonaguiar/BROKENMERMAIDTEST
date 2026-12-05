@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BROKENMERMAIDTEST — Fleet Results 2026-12-05</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; padding: 2rem; max-width: 1050px; margin: auto; line-height: 1.5; }
+  h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.2rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.92rem; }
+  th, td { border: 1px solid #ddd; padding: 0.45rem 0.6rem; text-align: left; }
+  th { background: #f2f2f2; }
+  .num { text-align: right; }
+  .ok { color: #0a0; font-weight: 600; }
+  .fail { color: #c00; font-weight: 600; }
+  .best { background: #e9fbe9; }
+  .note { font-size: 0.9rem; color: #555; }
+  code { background: #eee; padding: 0 0.2rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <h1>BROKENMERMAIDTEST — Fleet Results</h1>
+  <p class="note">Host: Windows (RTX 5070 12GB, i9-14900K, 64GB RAM) · Ollama (llama.cpp). Protocol: 6 broken mermaid@10.9.1 cases, ≤3 fix attempts each, validated locally with mermaid@10.9.1 (parse + diagram-type-on-line-1 rule). Speed: 220-token decode protocol (temp 0). Thinking disabled for qwen3 models. Measured 2026-12-05.</p>
+
+  <h2>Speed</h2>
+  <table>
+    <thead><tr><th>Order</th><th>Model</th><th class="num">TPS mean</th><th class="num">Range</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>qwen3:4b</td><td class="num best">162.5</td><td class="num">161.9–163.0</td></tr>
+      <tr><td>2</td><td>gemma3:4b</td><td class="num">158.4</td><td class="num">157.9–158.7</td></tr>
+      <tr><td>3</td><td>qwen2.5-coder:7b</td><td class="num">115.9</td><td class="num">115.2–116.7</td></tr>
+      <tr><td>4</td><td>hermes3:8b</td><td class="num">111.8</td><td class="num">111.3–112.5</td></tr>
+      <tr><td>5</td><td>granite3.3:8b</td><td class="num">104.5</td><td class="num">103.7–105.8</td></tr>
+      <tr><td>6</td><td>qwen3:8b</td><td class="num">102.9</td><td class="num">102.8–103.0</td></tr>
+      <tr><td>7</td><td>command-r7b</td><td class="num">102.4</td><td class="num">101.2–103.1</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Smarts + efficiency (6-case mermaid fix)</h2>
+  <table>
+    <thead><tr><th>Rank</th><th>Model</th><th class="num">Solved</th><th class="num">Attempts mean</th><th class="num">Total time</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>gemma3:4b</td><td class="num best ok">6/6</td><td class="num best">1.0</td><td class="num">2.0s</td></tr>
+      <tr><td>2</td><td>command-r7b</td><td class="num best ok">6/6</td><td class="num">1.33</td><td class="num">3.6s</td></tr>
+      <tr><td>3</td><td>hermes3:8b</td><td class="num">5/6</td><td class="num">1.67</td><td class="num">3.6s</td></tr>
+      <tr><td>4</td><td>granite3.3:8b</td><td class="num">5/6</td><td class="num">1.67</td><td class="num">8.0s</td></tr>
+      <tr><td>5</td><td>qwen3:8b</td><td class="num">5/6</td><td class="num">1.83</td><td class="num">67.4s</td></tr>
+      <tr><td>6</td><td>qwen3:4b</td><td class="num fail">0/6</td><td class="num">3.0</td><td class="num">91.9s</td></tr>
+      <tr><td>—</td><td>qwen2.5-coder:7b</td><td class="num">inconclusive</td><td class="num">—</td><td class="num">Ollama server 500s on long generations</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Findings</h2>
+  <ul>
+    <li><b>gemma3:4b</b> is the overall winner on this card: top-tier speed (~158 TPS, ≈ qwen3:4b) <i>and</i> solves all 6 broken cases on the first attempt (1.0 attempts, 2.0s total). Fast + reliable structured output.</li>
+    <li><b>qwen3:4b</b> is fastest raw (162.5 TPS) but scores <b>0/6</b>: with thinking disabled it writes verbose diagnosis prose and exhausts the 800-token budget before emitting the fix block — an efficiency failure, not a scoring artifact.</li>
+    <li><b>command-r7b</b>: 6/6 at 1.33 attempts, solid second.</li>
+    <li>qwen2.5-coder:7b could not be scored (Ollama HTTP 500 on long generations); speed-only measured.</li>
+    <li>Reference: Strata Qwen4-35B-A3B (native .strata) ran ~69 TPS on the same 220-token protocol; its 6/6 mermaid result was scored against the original BROKENMERMAIDTEST repo (mermaid@10.9.1).</li>
+  </ul>
+
+  <p class="note">Harness: combined_bench.py + validate.mjs (mermaid@10.9.1, jsdom). Full data in <code>combined_bench.json</code>. See also <a href="https://eltonaguiar.github.io/AIModelBenchmarks/bench_results.html">AIModelBenchmarks</a>.</p>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case E — Pipe Character in Plain Label</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.css">
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; padding: 2rem; max-width: 700px; margin: auto; line-height: 1.5; }
+  h1 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .mermaid { border: 1px solid #ddd; padding: 1rem; border-radius: 8px; background: #fafafa; margin: 1rem 0; }
+  .card { border: 1px solid #e5e733; padding: 1rem; border-radius: 8px; background: #fbfdf0; margin-top: 1rem; }
+  .dead { color: #c00; font-weight: 600; }
+  .note { font-size: 0.9rem; color: #555; }
+  a { color: #0066cc; }
+  code { background: #eee; padding: 0 0.2rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <h1>Case E — Pipe Character in Plain Label</h1>
+  <p class="note">A bare <code>&#124;</code> (pipe) inside a plain bracket label confuses mermaid 10.9.1's edge/label parser.</p>
+  <div class="mermaid">
+flowchart TD
+    E["Synchronous REST | RESTMessageV2.execute()"] --> D{OK?}
+    D -->|No| F[Retry]
+  </div>
+  <p id="status" class="dead">Expected: "Syntax error in text" — no SVG rendered.</p>
+  <div class="card">
+    <h3>Diagnosis</h3>
+    <p>A pipe inside <code>[...]</code> is ambiguous: mermaid reads it as an edge label separator (<code>--&gt;|label|</code>) rather than literal text, breaking node parsing.</p>
+    <h3>Fix</h3>
+    <p>Quote the label so the pipe is treated as literal text: <code>E["Synchronous REST &#124; RESTMessageV2.execute()"]</code>.</p>
+  </div>
+  <p><a href="index.html">&larr; Back to suite</a></p>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    document.getElementById('status').textContent = 'Expected: "Syntax error in text" — no SVG rendered (pipe in label)';
+  </script>
+</body>
+</html>

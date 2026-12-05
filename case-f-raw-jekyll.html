@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case F — Jekyll Shim Skip (Raw Render)</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.css">
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; padding: 2rem; max-width: 700px; margin: auto; line-height: 1.5; }
+  h1 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .mermaid { border: 1px solid #ddd; padding: 1rem; border-radius: 8px; background: #fafafa; margin: 1rem 0; }
+  .card { border: 1px solid #e5e733; padding: 1rem; border-radius: 8px; background: #fbfdf0; margin-top: 1rem; }
+  .dead { color: #c00; font-weight: 600; }
+  .note { font-size: 0.9rem; color: #555; }
+  a { color: #0066cc; }
+  code { background: #eee; padding: 0 0.2rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <h1>Case F — Jekyll Shim Skip (Raw Render)</h1>
+  <p class="note">The block's first non-blank line is <strong>not</strong> a diagram keyword, so the Jekyll shim skips it and renders raw code (no SVG). This mimics the site's shim rule.</p>
+  <div class="mermaid">
+%% pipeline overview
+flowchart TD
+    A[Start] --> B[End]
+  </div>
+  <p id="status" class="dead">Expected: block skipped by shim — raw text rendered, no SVG.</p>
+  <div class="card">
+    <h3>Diagnosis</h3>
+    <p>The site's shim rule: a <code>div.mermaid</code> block whose first non-blank line is not a diagram keyword is <strong>skipped</strong> and rendered raw. Here the first non-blank line is a comment (<code>%% pipeline overview</code>), so mermaid never sees it.</p>
+    <h3>Fix</h3>
+    <p>Move the comment after <code>flowchart TD</code>, or remove it. The diagram type must be the first non-blank line.</p>
+  </div>
+  <p><a href="index.html">&larr; Back to suite</a></p>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    document.getElementById('status').textContent = 'Expected: block skipped by shim — raw text, no SVG';
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case D — Diagram Type Not on Line 1</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.css">
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; padding: 2rem; max-width: 700px; margin: auto; line-height: 1.5; }
+  h1 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .mermaid { border: 1px solid #ddd; padding: 1rem; border-radius: 8px; background: #fafafa; margin: 1rem 0; }
+  .card { border: 1px solid #e5e733; padding: 1rem; border-radius: 8px; background: #fbfdf0; margin-top: 1rem; }
+  .dead { color: #c00; font-weight: 600; }
+  .note { font-size: 0.9rem; color: #555; }
+  a { color: #0066cc; }
+  code { background: #eee; padding: 0 0.2rem; border-radius: 3px; }
+</style>
+</head>
+<body>
+  <h1>Case D — Diagram Type Not on Line 1</h1>
+  <p class="note">A blank line and a comment precede <code>flowchart TD</code>, so the diagram type is not the first line. The Jekyll shim skips the block and renders raw code.</p>
+  <div class="mermaid">
+
+flowchart TD
+    A[Start] --> B[End]
+  </div>
+  <p id="status" class="dead">Expected: block skipped by shim / raw code rendered (no SVG).</p>
+  <div class="card">
+    <h3>Diagnosis</h3>
+    <p>Mermaid requires the diagram type keyword (<code>flowchart</code>, <code>graph</code>, ...) on line 1 of the block. Anything before it (blank line, comment) means mermaid either fails or the Jekyll shim skips the block entirely and renders it as raw text.</p>
+    <h3>Fix</h3>
+    <p>Move <code>flowchart TD</code> to line 1, remove the leading blank line/comment.</p>
+  </div>
+  <p><a href="index.html">&larr; Back to suite</a></p>
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    document.getElementById('status').textContent = 'Expected: block skipped / raw code (diagram type not on line 1)';
+  </script>
+</body>
+</html>
