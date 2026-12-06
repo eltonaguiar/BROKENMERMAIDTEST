@@ -19,33 +19,35 @@
   .verdict { border-left:3px solid #7dffb0; }
   .warn { border-left:3px solid #ffc861; }
   code { background:#1b2430; padding:.1rem .3rem; border-radius:4px; font-size:12.5px; }
-  .pill { display:inline-block; font-size:11px; padding:.1rem .45rem; border-radius:999px; background:#1b2430; color:#9fb0c3; }
   footer { color:#6d7a89; font-size:12px; margin-top:2.5rem; }
 </style></head><body><main>
 <h1>Best local models by tier — measured, not quoted</h1>
-<p class="sub">Every number below was produced on this box (gx10, Linux aarch64 + CUDA) on 2026-12-05.
+<p class="sub">Every number below was produced on this box (gx10, Linux aarch64 + NVIDIA GB10) on 2026-12-06.
 Vendor roundups are not used.</p>
 
 <div class="card verdict">
-  <b>Verdict: no new champion.</b> The fastest model that also ties the best measured correctness is still
+  <b>Verdict: still no new champion.</b> The fastest model that also ties the best measured correctness is
   <b>Strata IQ3_S @128k</b> — <b>91.8 TPS</b>, 5/6 on SMART4 (24/27 including the 21-task set), 131k context.
-  The closest newcomer is <b>Ollama qwen3-coder:30b</b>, which ties correctness exactly (5/6, 24/27, and it fails the
-  <i>same</i> probe — <code>expr_pow_assoc</code>) but runs at <b>72.2 TPS</b>, ~21&nbsp;% slower.
+  The closest newcomer is <b>Ollama qwen3-coder:30b</b>, which ties correctness exactly (5/6, 24/27, same failed
+  probe — <code>expr_pow_assoc</code>) at <b>72.2 TPS</b>, ~21&nbsp;% slower.
+  <b>Inkling 2 Mini</b> — the newest model tested, now installed — reaches only <b>3/6</b> at <b>52.6 TPS</b>: it
+  clears every long-context probe but fails all three expression probes on this budget.
 </div>
 
 <h2>Full battery (comparable protocol)</h2>
-<p class="sub">SMART4 = 6 decomposed tasks + SMART3/SMART3X = 21 tasks. Same prompts, temperature 0, exact grading.
-"5/6" is the tie-break battery; "24/27" is the 27-task total.</p>
+<p class="sub">SMART4 = 6 decomposed tasks; the 21-task SMART3/SMART3X set gives the 27-task total.
+Same prompts, temperature 0, exact grading. "5/6" is the tie-break battery.</p>
 <table>
   <thead><tr><th>model</th><th class="num">TPS</th><th class="num">SMART4</th>
-  <th class="num">total</th><th class="num">context</th><th>engine / quant</th></tr></thead>
+  <th class="num">27-task</th><th class="num">context</th><th>engine / quant</th></tr></thead>
   <tbody>
 <tr><td>Strata IQ3_S @128k</td><td class='num'>91.8</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>131k</td><td>native pack</td></tr>
 <tr><td>Strata Qwen4 Ultra MTP</td><td class='num'>81.7</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>131k</td><td>q4_lite 0.1.74</td></tr>
-<tr><td>Strata Gyro-S TQ1_0</td><td class='num'>72.4</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>32k</td><td>native pack</td></tr>
 <tr><td>Ollama qwen3-coder:30b</td><td class='num'>72.2</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>32k</td><td>Q4_K_M</td></tr>
+<tr><td>Strata Gyro-S TQ1_0</td><td class='num'>72.4</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>32k</td><td>native pack</td></tr>
 <tr><td>Strata Swift IQ2_XS</td><td class='num'>82.5</td><td class='num'>—</td><td class='num'>18/21</td><td class='num'>32k</td><td>native pack</td></tr>
-<tr><td>Ollama qwen3.5:35b-a3b</td><td class='num'>70.8</td><td class='num'>0/6</td><td class='num'>not run</td><td class='num'>32k</td><td>Q4_K_M</td></tr>
+<tr><td>Ollama inkling-2-mini</td><td class='num'>52.6</td><td class='num'>3/6</td><td class='num'>—</td><td class='num'>1M</td><td>Ollama 0.40.21 / IQ4_NL</td></tr>
+<tr><td>Ollama qwen3.5:35b-a3b</td><td class='num'>70.8</td><td class='num'>0/6</td><td class='num'>—</td><td class='num'>32k</td><td>Q4_K_M</td></tr>
   </tbody>
 </table>
 <p class="sub">No config clears the 27-task set. The shared ceiling is arithmetic parsing with unary minus and
@@ -53,46 +55,66 @@ Vendor roundups are not used.</p>
 
 <h2>Tier screen (lighter protocol)</h2>
 <p class="sub">3 probes — one expression parser, one needle at ~70&nbsp;% depth, one exhaustive count —
-thinking disabled, 1024-token caps. This is a <i>screen</i> for what fits a laptop, not the 27-task ranking.</p>
+thinking disabled, 1024-token caps. This is a <i>screen</i> for what fits a laptop, not the 27-task ranking.
+All 12 installed local models were screened on 2026-12-06.</p>
 <table>
   <thead><tr><th>model</th><th class="num">params</th><th class="num">disk GB</th>
   <th class="num">TPS</th><th class="num">score</th><th>context</th></tr></thead>
   <tbody>
-<tr><td>qwen3:4b</td><td class='num'>4.0B</td><td class='num'>2.5</td><td class='num'>52.4</td><td class='num'>0/3</td><td>32k (num_ctx set)</td></tr>
+<tr><td>qwen2.5:3b</td><td class='num'>3.1B</td><td class='num'>1.9</td><td class='num'>87.1</td><td class='num'>1/3</td><td>32k</td></tr>
+<tr><td>llama3.2:3b</td><td class='num'>3.2B</td><td class='num'>2.0</td><td class='num'>81.8</td><td class='num'>1/3</td><td>32k</td></tr>
+<tr><td>qwen3:4b</td><td class='num'>4.0B</td><td class='num'>2.5</td><td class='num'>52.4</td><td class='num'>0/3</td><td>32k</td></tr>
 <tr><td>qwen2.5:7b</td><td class='num'>7.6B</td><td class='num'>4.7</td><td class='num'>46.4</td><td class='num'>1/3</td><td>32k</td></tr>
+<tr><td>qwen2.5vl:7b</td><td class='num'>7.6B + vision</td><td class='num'>6.0</td><td class='num'>45.8</td><td class='num'>1/3</td><td>32k</td></tr>
 <tr><td>qwen2.5-coder:14b</td><td class='num'>14.8B</td><td class='num'>9.0</td><td class='num'>17.4</td><td class='num'>1/3</td><td>32k</td></tr>
+<tr><td>qwen2.5:14b</td><td class='num'>14.8B</td><td class='num'>9.0</td><td class='num'>22.4</td><td class='num'>1/3</td><td>32k</td></tr>
 <tr><td>gpt-oss:20b</td><td class='num'>20.9B MoE</td><td class='num'>13.8</td><td class='num'>54.9</td><td class='num'>2/3</td><td>32k</td></tr>
+<tr><td>qwen3:30b-a3b</td><td class='num'>30.5B MoE</td><td class='num'>18.0</td><td class='num'>70.2</td><td class='num'>0/3</td><td>32k</td></tr>
 <tr><td>qwen3-coder:30b</td><td class='num'>30.5B MoE</td><td class='num'>18.6</td><td class='num'>70.0</td><td class='num' class='best'>3/3</td><td>32k</td></tr>
+<tr><td>inkling-2-mini</td><td class='num'>26.1B loop</td><td class='num'>19.0</td><td class='num'>49.0</td><td class='num'>1/3</td><td>1M</td></tr>
 <tr><td>qwen3.5:35b-a3b</td><td class='num'>36.0B MoE</td><td class='num'>23.9</td><td class='num'>69.2</td><td class='num' class='best'>3/3</td><td>32k</td></tr>
   </tbody>
 </table>
 
 <h2>Hardware tiers — what actually fits</h2>
 <table>
-  <thead><tr><th>tier</th><th class="num">memory</th><th>fits measured here</th><th>measured TPS</th></tr></thead>
+  <thead><tr><th>tier</th><th class="num">memory</th><th>fits measured here</th><th>measured</th></tr></thead>
   <tbody>
-    <tr><td>Ultra-light</td><td class="num">8 GB</td><td>qwen3:4b (2.5 GB), llama3.2:3b (2.0 GB)</td><td>52.4 TPS, 0/3 screen</td></tr>
-    <tr><td>Everyday</td><td class="num">16 GB</td><td>qwen2.5:7b (4.7 GB), qwen2.5-coder:14b (9.0 GB)</td><td>46.4 / 17.4 TPS, 1/3 each</td></tr>
-    <tr><td>Workhorse</td><td class="num">24–32 GB</td><td>gpt-oss:20b (13.8 GB), qwen3-coder:30b (18.6 GB), qwen3.5:35b-a3b (23.9 GB)</td><td>54.9–72.2 TPS, 2/3–3/3 screen</td></tr>
+    <tr><td>Ultra-light</td><td class="num">8 GB</td><td>qwen2.5:3b (1.9 GB), llama3.2:3b (2.0 GB), qwen3:4b (2.5 GB)</td><td>87.1 / 81.8 / 52.4 TPS — 0–1/3 screen</td></tr>
+    <tr><td>Everyday</td><td class="num">16 GB</td><td>qwen2.5:7b (4.7 GB), qwen2.5vl:7b (6.0 GB), qwen2.5-coder:14b (9.0 GB), qwen2.5:14b (9.0 GB)</td><td>17.4–46.4 TPS — 1/3 each</td></tr>
+    <tr><td>Workhorse</td><td class="num">24–32 GB</td><td>gpt-oss:20b (13.8 GB), qwen3:30b-a3b (18 GB), qwen3-coder:30b (18.6 GB), inkling-2-mini (19 GB), qwen3.5:35b-a3b (23.9 GB)</td><td>49.0–70.2 TPS — 0/3–3/3 screen</td></tr>
     <tr class="best"><td>Workstation</td><td class="num">32 GB+ VRAM</td><td>Strata IQ3_S @128k (native pack, 131k ctx)</td><td><b>91.8 TPS, 24/27</b></td></tr>
   </tbody>
 </table>
 
 <div class="card warn">
-  <b>Inkling 2 Mini (Thinking Machines, 2026-11-20) — real, not installable here.</b>
-  It is a 26.4B/3.4B-active looped-transformer MoE, Apache 2.0, ~20 GB, and it is in the Ollama library as
-  <code>inkling-2-mini</code>. This box cannot pull it: the manifest requires <b>Ollama ≥ 0.40.18</b> and the
-  local Ollama is <b>0.40.13</b>. Upgrading Ollama is a system-wide change, so it was not done unasked.
-  No benchmark number is claimed for it.
+  <b>Inkling 2 Mini (Thinking Machines) — installed and measured, 2026-12-06.</b>
+  26.1B <code>inkling2_loop</code> architecture, IQ4_NL, 19 GB on disk, 1M-token context, vision and tools.
+  It requires <b>Ollama ≥ 0.40.18</b>; this box had 0.40.13, so <b>0.40.21</b> was installed side-by-side at
+  <code>~/.local/ollama-0.40.21</code> serving on <b>:11435</b> (the system service on :11434 is untouched).
+  <br><br>
+  <b>Measured: 3/6 on SMART4 at 52.6 TPS</b> (thinking off, standard 1024-token task caps) — every long-context
+  probe passes, every expression probe fails. Two behaviours drive that score, both verified directly:
+  <br>• With thinking left at its default (<code>high</code>) it returns <b>2/6</b>: the reasoning trace consumes the
+  whole reply budget and the answer never appears.
+  <br>• Even with thinking off, the two hardest expression probes return an <b>empty string</b> with
+  <code>done_reason=length</code>. Given a 4096-token budget <code>expr_prec_basic</code> does answer (1796 chars,
+  clean stop) — but <code>expr_pow_assoc</code> and <code>expr_paren_space</code> still return <b>0 characters after
+  8192 tokens</b> (~150 s each). That is a generation loop, not a short budget.
+  <br><br>
+  Best achievable on the battery is therefore <b>4/6</b>, below IQ3_S's 5/6 and at 52.6 TPS versus 91.8 — no threat
+  to the crown. It does have the largest context of anything local (1M) and the only vision projector in the
+  workhorse tier.
 </div>
 
 <div class="card">
   <b>Method notes.</b> Ollama runs use <code>/api/chat</code> with <code>num_ctx=32768</code> so the ~30k-char
-  long-context prompts are not silently truncated. The <code>think:false</code> flag is rejected (HTTP 500) by
-  some builds, and the screen falls back to omitting it. <code>qwen3.5:35b-a3b</code> passes 3/3 with thinking
-  disabled but 0/6 at the standard budget — its reasoning trace exhausts the reply before the answer starts,
-  which is a real cost, not a grading artifact. Strata numbers come from the same battery on this box.
+  long-context prompts are not silently truncated. <code>think:false</code> is supported by Ollama 0.40.21 and by
+  Inkling (which then emits no reasoning); older builds rejected the field with HTTP 500 and the screen falls back
+  to omitting it. <code>qwen3.5:35b-a3b</code> passes 3/3 with thinking disabled but 0/6 at the standard budget —
+  its reasoning trace exhausts the reply before the answer starts. Inkling shows the same pattern, which is why both
+  are shown twice rather than only at the flattering setting. Strata numbers come from the same battery on this box.
 </div>
 
-<footer>Generated from <code>.bench_scratch/results/*.json</code> · sources: smart4.py, ollama_tier.py, smart4_merge.py</footer>
+<footer>Generated from <code>.bench_scratch/results/*.json</code> · sources: smart4.py, ollama_tier.py, ollama_smart4.py, smart4_merge.py</footer>
 </main></body></html>
