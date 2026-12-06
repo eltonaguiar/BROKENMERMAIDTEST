@@ -62,8 +62,15 @@
     <li><b>Smartest on Linux: <code>lin_strata_iq3s_128k</code></b> — 19/21 on the 21-task battery (90.5%), mermaid <b>6/6 in 1.00 attempts</b>, 91.8 TPS. It is the pick, not just the fastest row: <code>lin_strata_iq3s_32k_1205</code> is 0.5 TPS quicker (92.3) but only measured at 32k context, so it does not carry the 19/21-deep claim.</li>
     <li><b>Fastest on Linux: still <code>lin_strata_iq3s_32k_1205</code> at 92.3 TPS.</b> Nothing new beat it. The Windows 100+ TPS rows are 3–8B models on an RTX 5070 — a different host and a different weight class, not a like-for-like win over an 83.6G Strata pack on GB10.</li>
     <li><b>Nothing is both smarter and faster than strata.</b> The best Ollama models reach 16/21 (inkling-2-mini, gpt-oss:20b retry-normalised) versus 19/21 for strata, and qwen3-coder:30b's faster-looking 82.9 TPS comes with 14/21. On mermaid all four sit at 6/6; strata wins the tiebreak on attempts (1.00 vs 1.33 and 1.83).</li>
-    <li><b>Where Ollama does win: prefill at depth.</b> New needle-in-a-haystack ladder on gx10 — <code>gpt-oss:20b</code> holds retrieval at 32k and at its 131k ceiling, two-needle (10% + 90%) pass, <b>4,541 tok/s prefill @32k and 2,680 @129k</b>; <code>qwen3-coder:30b</code> passes 32k and 131k at 2,505 / 1,050 tok/s. Inkling-2-mini needs 646 tok/s at 131k. Fast ingestion is real; smarter answers are not.</li>
-    <li><b>Still untested, so this is not final:</b> <code>qwen3.5:35b-a3b</code> (14/21, no mermaid row, ladder not run), <code>qwen3:30b-a3b</code> (8/21), the qwen3-coder 262k slot (client-side timeout, not a model failure), and the two <code>:cloud</code> stubs, which cannot be scored under the on-disk-only rule.</li>
+    <li><b>Where Ollama does win: prefill at depth.</b> Needle-in-a-haystack ladder on gx10 — every model tested held retrieval at <i>its own</i> architectural ceiling, single needle at 50% plus a two-needle 10%/90% pass at max depth:
+      <ul style="margin:.35rem 0 .2rem">
+        <li><code>qwen3.5:35b-a3b</code> (262k max): pass at 32k / 131k / 258k, <b>2,992 → 2,204 → 1,615 tok/s</b>, two-needle at 262k both recovered.</li>
+        <li><code>qwen3-coder:30b</code> (262k max): pass at 32k / 131k / 258k, <b>2,505 → 1,050 → 567 tok/s</b>.</li>
+        <li><code>gpt-oss:20b</code> (131k max): pass at 32k / 129k, <b>4,541 → 2,680 tok/s</b>, two-needle at 131k both recovered.</li>
+        <li>Inkling-2-mini for contrast: 988 → 646 tok/s at 131k, 124 at 1.04M.</li>
+      </ul>
+      Fast ingestion is real; smarter answers are not.</li>
+    <li><b>All depth slots are now closed</b> — the qwen3-coder 262k run that previously died on a 600 s client timeout passed cleanly (258,254 prompt tokens, 566.7 tok/s, 464 s). What is still unscored is <code>qwen3:30b-a3b</code> (8/21, no ladder), the mermaid row for <code>qwen3.5:35b-a3b</code>, and the two <code>:cloud</code> stubs, which cannot be scored under the on-disk-only rule.</li>
     <li><b>Is ~92 TPS / 19-of-21 the ceiling?</b> On this host, close to it for a single resident runner: deeper quantisation did not buy speed (Swift IQ2_XS 88.6 at 32k), and the only rows past 100 TPS are small models that fail smarts. The open upside is a second engine or a smaller model on the same box, not another Strata quant.</li>
   </ul>
   <div class="note" style="margin-top:.4rem;padding:0">Depth-ladder source: <code>reports/localmodelbench_2026-12-06/depth_ladder.py</code>; retry rule = an empty reply earns up to 3 attempts, a wrong answer does not.</div>
