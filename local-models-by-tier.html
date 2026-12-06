@@ -97,6 +97,12 @@ All 12 installed local models were screened on 2026-12-06.</p>
   It requires <b>Ollama ≥ 0.40.18</b>; this box had 0.40.13, so <b>0.40.21</b> was installed side-by-side at
   <code>~/.local/ollama-0.40.21</code> serving on <b>:11435</b> (the system service on :11434 is untouched).
   <br><br>
+  <b>Context is real, measured rather than declared:</b> a request with <code>num_ctx=1048576</code> is accepted
+  and <code>/api/ps</code> reports <code>context_length=1048576</code> at 8.59 GB resident, and needle retrieval
+  works at depth — a passphrase planted mid-document came back correctly from a <b>518,460-token prompt</b>
+  (38.8 min, ~237 tokens/s prompt eval, 392 tokens out). The full 1M-token needle pass was still running when this
+  was written, so <b>518k is the deepest verified depth</b>; 1M-depth retrieval is not claimed.
+  <br><br>
   <b>Measured: 3/6 on SMART4 at 52.6 TPS</b> (thinking off, standard 1024-token task caps) — every long-context
   probe passes, every expression probe fails. Two behaviours drive that score, both verified directly:
   <br>• With thinking left at its default (<code>high</code>) it returns <b>2/6</b>: the reasoning trace consumes the
