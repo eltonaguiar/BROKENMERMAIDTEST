@@ -49,7 +49,7 @@ Same prompts, temperature 0, exact grading. "5/6" is the tie-break battery.</p>
 <tr><td>Ollama qwen3-coder:30b</td><td class='num'>72.2</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>32k</td><td>Q4_K_M</td></tr>
 <tr><td>Strata Gyro-S TQ1_0</td><td class='num'>72.4</td><td class='num'>5/6</td><td class='num'>24/27</td><td class='num'>32k</td><td>native pack</td></tr>
 <tr><td>Strata Swift IQ2_XS</td><td class='num'>82.5</td><td class='num'>—</td><td class='num'>18/21</td><td class='num'>32k</td><td>native pack</td></tr>
-<tr><td>Ollama inkling-2-mini</td><td class='num'>52.6</td><td class='num'>3/6</td><td class='num'>—</td><td class='num'>1M</td><td>Ollama 0.40.21 / IQ4_NL</td></tr>
+<tr><td>Ollama inkling-2-mini</td><td class='num'>52.6</td><td class='num'>3/6</td><td class='num'>16/21</td><td class='num'>1M</td><td>Ollama 0.40.21 / IQ4_NL</td></tr>
 <tr><td>Ollama qwen3.5:35b-a3b</td><td class='num'>70.8</td><td class='num'>0/6</td><td class='num'>—</td><td class='num'>32k</td><td>Q4_K_M</td></tr>
   </tbody>
 </table>
@@ -74,12 +74,12 @@ All 12 installed local models were screened on 2026-12-06.</p>
 <tr><td>gpt-oss:20b</td><td class='num'>20.9B MoE</td><td class='num'>13.8</td><td class='num'>54.9</td><td class='num'>2/3</td><td class='num s21 ' title="SMART3 16 + SMART3X 5 = 14/21 (66.7%), measured 2026-12-06T06:04:32Z">14/21</td><td>32k</td></tr>
 <tr><td>qwen3:30b-a3b</td><td class='num'>30.5B MoE</td><td class='num'>18.0</td><td class='num'><span title="70.2 TPS but 0/3 on the 3-probe screen and 8/21 of 21 tasks &mdash; throughput is not capability" style="color:#ff8f8f;font-weight:700">&#9888; </span>70.2</td><td class='num'>0/3</td><td class='num s21 s21-low' title="SMART3 16 + SMART3X 5 = 8/21 (38.1%), measured 2026-12-06T06:15:12Z">8/21</td><td>32k</td></tr>
 <tr><td>qwen3-coder:30b</td><td class='num'>30.5B MoE</td><td class='num'>18.6</td><td class='num'>70.0</td><td class='num' class='best'>3/3</td><td class='num s21 ' title="SMART3 16 + SMART3X 5 = 14/21 (66.7%), measured 2026-12-06T06:17:07Z">14/21</td><td>32k</td></tr>
-<tr><td>inkling-2-mini</td><td class='num'>26.1B loop</td><td class='num'>19.0</td><td class='num'>49.0</td><td class='num'>1/3</td><td class='num s21 s21-none' title="21-task battery not run for this model">&mdash;</td><td>1M</td></tr>
+<tr><td>inkling-2-mini</td><td class='num'>26.1B loop</td><td class='num'>19.0</td><td class='num'>49.0</td><td class='num'>1/3</td><td class='num s21 s21-best' title="SMART3 16 + SMART3X 5 = 16/21 (76.2%), measured 2026-12-06T08:43:17Z — best local score">16/21</td><td>1M</td></tr>
 <tr><td>qwen3.5:35b-a3b</td><td class='num'>36.0B MoE</td><td class='num'>23.9</td><td class='num'>69.2</td><td class='num' class='best'>3/3</td><td class='num s21 ' title="SMART3 16 + SMART3X 5 = 14/21 (66.7%), measured 2026-12-06T06:19:37Z">14/21</td><td>32k</td></tr>
   </tbody>
 </table>
 
-<p class="sub"><b>21-task = SMART3 (16) + SMART3X (5)</b>, measured 2026-12-06 on this box at <code>num_ctx=32768</code>, thinking off, one attempt, exact grading. Strata IQ3_S @128k, Qwen4 Ultra MTP and Gyro-S TQ1_0 lead at <b>19/21</b>; among Ollama models <b>gpt-oss:20b, qwen3-coder:30b and qwen3.5:35b-a3b tie at 14/21</b>. &#9888; = fast on the 3-probe screen but fails it — speed is not capability.</p>
+<p class="sub"><b>21-task = SMART3 (16) + SMART3X (5)</b>, measured 2026-12-06 on this box at <code>num_ctx=32768</code>, thinking off, one attempt, exact grading. Strata IQ3_S @128k, Qwen4 Ultra MTP and Gyro-S TQ1_0 lead at <b>19/21</b>; the best Ollama model is <b>inkling-2-mini at 16/21</b>, ahead of the <b>14/21</b> tie between gpt-oss:20b, qwen3-coder:30b and qwen3.5:35b-a3b. &#9888; = fast on the 3-probe screen but fails it — speed is not capability.</p>
 <h2>Hardware tiers — what actually fits</h2>
 <table>
   <thead><tr><th>tier</th><th class="num">memory</th><th>fits measured here</th><th>measured</th></tr></thead>
@@ -100,8 +100,9 @@ All 12 installed local models were screened on 2026-12-06.</p>
   <b>Context is real, measured rather than declared:</b> a request with <code>num_ctx=1048576</code> is accepted
   and <code>/api/ps</code> reports <code>context_length=1048576</code> at 8.59 GB resident, and needle retrieval
   works at depth — a passphrase planted mid-document came back correctly from a <b>518,460-token prompt</b>
-  (38.8 min, ~237 tokens/s prompt eval, 392 tokens out). The full 1M-token needle pass was still running when this
-  was written, so <b>518k is the deepest verified depth</b>; 1M-depth retrieval is not claimed.
+  (38.8 min, ~237 tokens/s prompt eval, 392 tokens out). The full 1M-token needle was then attempted and <b>did not answer</b>:
+  prompt eval reached <b>829,952 of 1,048,576 tokens</b> (80%, ~156 tok/s) when the 90-minute client timeout fired and the server
+  cancelled the task, so <b>518k is the deepest verified depth</b>; 1M-depth retrieval is not claimed.
   <br><br>
   <b>Measured: 3/6 on SMART4 at 52.6 TPS</b> (thinking off, standard 1024-token task caps) — every long-context
   probe passes, every expression probe fails. Two behaviours drive that score, both verified directly:
@@ -112,6 +113,12 @@ All 12 installed local models were screened on 2026-12-06.</p>
   clean stop) — but <code>expr_pow_assoc</code> and <code>expr_paren_space</code> still return <b>0 characters after
   8192 tokens</b> (~150 s each). That is a generation loop, not a short budget.
   <br><br>
+  <br><br>
+  <b>21-task battery (added 2026-12-06 08:43 UTC): <span style="color:#7dffb0;font-weight:700">16/21 (76.2%)</span> — the best local score</b>, ahead of the 14/21 tie and behind the Strata leaders' 19/21. It is the only local model to pass <code>py_roman_strict</code>, <code>py_flatten</code> and <code>mm_paren_label</code>. Five tasks fail as <b>zero-length replies</b> (<code>done_reason=length</code>):
+  <code>longctx_sum</code>, <code>mm_state_note</code>, <code>py_csv_quotes</code>, <code>py_expr_eval</code>, <code>py_version_cmp</code>.
+  <br><br>
+  <b>: <span style="color:#7dffb0;font-weight:700">16/21 (76.2%)</span> — the best local score</b>, ahead of the 14/21 tie and behind the Strata leaders' 19/21. It is the only local model to pass <code>py_roman_strict</code>, <code>py_flatten</code> and <code>mm_paren_label</code>. Five tasks fail as <b>zero-length replies</b> (<code>done_reason=length</code>):
+  <code>longctx_sum</code>, <code>mm_state_note</code>, <code>py_csv_quotes</code>, <code>py_expr_eval</code>, <code>py_version_cmp</code>.
   Best achievable on the battery is therefore <b>4/6</b>, below IQ3_S's 5/6 and at 52.6 TPS versus 91.8 — no threat
   to the crown. It does have the largest context of anything local (1M) and the only vision projector in the
   workhorse tier.
