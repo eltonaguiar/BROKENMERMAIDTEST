@@ -57,7 +57,7 @@
 <div class="sub">Hermes Agent end-to-end benchmark · 2026-12-02 · generated from results/*.json</div>
 
 <div class="verdict" id="latest">
-  <h2 style="margin:0 0 .6rem">Latest findings — 2026-12-06 (depth ladder + mermaid cross-reference)</h2>
+  <h2 style="margin:0 0 .6rem">Latest findings — updated 2026-12-07 (depth ladder, mermaid cross-reference, launch flags)</h2>
   <ul>
     <li><b>Smartest on Linux: <code>lin_strata_iq3s_128k</code></b> — 19/21 on the 21-task battery (90.5%), mermaid <b>6/6 in 1.00 attempts</b>, 91.8 TPS. It is the pick, not just the fastest row: <code>lin_strata_iq3s_32k_1205</code> is 0.5 TPS quicker (92.3) but only measured at 32k context, so it does not carry the 19/21-deep claim.</li>
     <li><b>Fastest on Linux: still <code>lin_strata_iq3s_32k_1205</code> at 92.3 TPS.</b> Nothing new beat it. The Windows 100+ TPS rows are 3–8B models on an RTX 5070 — a different host and a different weight class, not a like-for-like win over an 83.6G Strata pack on GB10.</li>
@@ -72,6 +72,13 @@
       Fast ingestion is real; smarter answers are not.</li>
     <li><b>All depth slots are now closed</b> — the qwen3-coder 262k run that previously died on a 600 s client timeout passed cleanly (258,254 prompt tokens, 566.7 tok/s, 464 s). What is still unscored is <code>qwen3:30b-a3b</code> (8/21, no ladder), the mermaid row for <code>qwen3.5:35b-a3b</code>, and the two <code>:cloud</code> stubs, which cannot be scored under the on-disk-only rule.</li>
     <li><b>Is ~92 TPS / 19-of-21 the ceiling?</b> On this host, close to it for a single resident runner: deeper quantisation did not buy speed (Swift IQ2_XS 88.6 at 32k), and the only rows past 100 TPS are small models that fail smarts. The open upside is a second engine or a smaller model on the same box, not another Strata quant.</li>
+    <li><b>Launch flags (2026-12-07): the defaults were already right.</b> Swept on the GB10 with llama.cpp 0.8.0-dev at 8k ctx, temp 0:
+      <ul style="margin:.35rem 0 .2rem">
+        <li><code>-fa on</code> is a no-op — <code>auto</code> already selects it. <code>-fa off</code> costs 4% decode and 25% prefill, and cannot even start with the q8_0 V-cache these runs use.</li>
+        <li><code>-ncmoe 30</code> costs 30–33% decode and ~47% prefill — 89.8 → 60.0 TPS on <code>qwen3-coder:30b</code>, 79.2 → 57.2 on <code>qwen3.5:35b-a3b</code> — and saves nothing, because the GB10 CUDA allocator draws from the same unified memory.</li>
+        <li><code>-t 8</code> changes nothing when the model is GPU-resident, but recovers <b>3.9×</b> (15.2 → 60.0 TPS) once experts spill to CPU: the box defaults to 20 threads and the 10 efficiency cores stall every MoE barrier. Pin 8 threads (<code>"num_thread": 8</code> in Ollama) for any CPU-side run.</li>
+        <li>Quality is unchanged — the same 16-item answer key scores 14/16 (<code>qwen3-coder:30b</code>) and 12/16 (<code>qwen3.5:35b-a3b</code>) under every config, missing the same items.</li>
+      </ul></li>
   </ul>
   <div class="note" style="margin-top:.4rem;padding:0">Depth-ladder source: <code>reports/localmodelbench_2026-12-06/depth_ladder.py</code>; retry rule = an empty reply earns up to 3 attempts, a wrong answer does not.</div>
 </div>
