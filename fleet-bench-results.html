@@ -80,6 +80,14 @@
         <li>Quality is unchanged — the same 16-item answer key scores 14/16 (<code>qwen3-coder:30b</code>) and 12/16 (<code>qwen3.5:35b-a3b</code>) under every config, missing the same items.</li>
         <li>Speculation is a dead end for prose: this build needs an explicit <code>--spec-type</code> (without it the draft loads, llama.cpp logs “no implementations specified” and silently decodes normally), and with a <code>qwen3:4b</code> draft it cost <b>65%</b> (89.1 → 31.2 TPS); n-gram self-speculation was −2.5%.</li>
       </ul></li>
+    <li><b>Is 89 TPS the ceiling? No — but 200 is unreachable (2026-12-07).</b> Parsed the GGUF: <b>94.6 % of <code>qwen3-coder:30b</code>'s 18.56 GB is expert weights</b> (128 experts, 8 used per token), and every token reads 1.10 GB of experts plus <b>0.83 GB of always-on weights</b> (attention + LM head + dense).
+      <ul style="margin:.35rem 0 .2rem">
+        <li>Fewer active experts, no file change (<code>--override-kv qwen3moe.expert_used_count</code>): top-6 <b>101.9 TPS (+14 %)</b> at an unchanged 14/16 quiz and 4/4 executed-code score; top-4 <b>119.3 (+34 %)</b> but it breaks one code task; top-2 141.8 with <b>5/16 and 0/4</b> — faster and useless.</li>
+        <li>Re-quantizing only the expert tensors on a copy: Q3_K top-8 <b>96.1</b>, Q2_K top-8 <b>112.6 (12/16)</b>. Sub-Q4 pays badly — 16 % fewer bytes buys 7.6 % speed — so <b>Q4 at top-6 dominates every Q3/Q2 config</b> on quality-at-speed.</li>
+        <li>The cost model fits all four expert points within 0.5 %: <code>t = 1.45 ms + 5.05 ms/GB</code> (198 GB/s). A 200 TPS budget allows 0.70 GB/token, but the always-on weights alone are 0.83 GB — the fitted ceiling with <i>zero</i> expert traffic is <b>177 TPS</b>.</li>
+        <li>Offload cannot add bandwidth on GB10 (one pool): CPU-only <b>35.3</b>, <code>-ncmoe 30</code> 60.0. Nor does going smaller: <code>qwen2.5:3b</code> 97.8, <code>llama3.2:3b</code> 98.1, <code>qwen3:4b</code> 77.3 — a 3B dense reads as many bytes/token as the 30B-A3B.</li>
+        <li>Practical answer: <b>+14 % is free</b>, ~119 TPS costs capability, and 200 TPS needs a ~1B-active model. Nothing below that is a tuning problem.</li>
+      </ul></li>
   </ul>
   <div class="note" style="margin-top:.4rem;padding:0">Depth-ladder source: <code>reports/localmodelbench_2026-12-06/depth_ladder.py</code>; retry rule = an empty reply earns up to 3 attempts, a wrong answer does not.</div>
 </div>
